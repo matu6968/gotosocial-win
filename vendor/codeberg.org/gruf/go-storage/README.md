@@ -4,4 +4,4 @@ A simple library providing various storage implementations with a simple read-wr
 
 Supports: on-disk, memory, S3.
 
-This will only build on unix-like systems.
+This will build on both unix-like and windows systems.

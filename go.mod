@@ -1,6 +1,6 @@
 module code.superseriousbusiness.org/gotosocial
 
-go 1.24.6
+go 1.24.5
 
 // Replace modernc/sqlite with our version that fixes the concurrency INTERRUPT issue
 replace modernc.org/sqlite => gitlab.com/NyaaaWhatsUpDoc/sqlite v1.45.0-concurrency-workaround

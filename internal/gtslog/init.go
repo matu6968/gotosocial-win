@@ -19,14 +19,12 @@ package gtslog
 
 import (
 	"fmt"
-	"log/syslog"
 	"os"
 	"strings"
 
 	"code.superseriousbusiness.org/gopkg/log"
 	"code.superseriousbusiness.org/gopkg/log/format"
 	"code.superseriousbusiness.org/gopkg/log/level"
-	"codeberg.org/gruf/go-byteutil"
 )
 
 var (
@@ -98,62 +96,4 @@ func GetTimeFormat() string {
 // SetTimeFormat sets the timestamp format to given string.
 func SetTimeFormat(str string) {
 	baseFmt.TimeFormat = str
-}
-
-// EnableSyslog will enabling logging to the syslog at given address.
-func EnableSyslog(proto, addr string) error {
-	sysout, err := syslog.Dial(proto, addr, 0, "gotosocial")
-	if err != nil {
-		return err
-	}
-
-	// Check syslog.
-	if sysout == nil {
-		panic("nil syslog output")
-	}
-
-	// Get std{out,err}.
-	stdout := os.Stdout
-	stderr := os.Stderr
-	if stdout == nil || stderr == nil {
-		panic("nil log output")
-	}
-
-	// Set new log output function to include syslog.
-	log.SetOutput(func(lvl log.LEVEL, line []byte) {
-
-		// Write to std{out,err}.
-		if lvl >= log.ERROR {
-			_, _ = stderr.Write(line)
-		} else {
-			_, _ = stdout.Write(line)
-		}
-
-		// Cast to string for write.
-		msg := byteutil.B2S(line)
-
-		const max = 2048
-		if len(msg) > max {
-			// Truncate up to max
-			// see: https://www.rfc-editor.org/rfc/rfc5424.html#section-6.1
-			msg = msg[:max]
-		}
-
-		// Write
-		// at level.
-		switch lvl {
-		case log.TRACE, log.DEBUG:
-			_ = sysout.Debug(msg)
-		case log.INFO:
-			_ = sysout.Info(msg)
-		case log.WARN:
-			_ = sysout.Warning(msg)
-		case log.ERROR:
-			_ = sysout.Err(msg)
-		case log.PANIC:
-			_ = sysout.Crit(msg)
-		}
-	})
-
-	return nil
 }
