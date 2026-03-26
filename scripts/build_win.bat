@@ -3,7 +3,7 @@
 :: Grab environment variables and set defaults + requirements.
 set GO_BUILDTAGS=
 set GO_BUILDTAGS=%GO_BUILDTAGS% nowasm netgo osusergo static_build timetzdata nomsgpack stdlibjson
-for /f "delims=" %%A in ('git describe --tags --abbrev=0 2^>nul ^|^| echo v0.21.0') do set VERSION=%%A
+for /f "delims=" %%A in ('git describe --tags --abbrev=0 2^>nul ^|^| echo v0.21.2') do set VERSION=%%A
 set GO_LDFLAGS=%GO_LDFLAGS% -s -w -extldflags '-static' -X 'main.version=%VERSION%'
 set GO_GCFLAGS=%GO_GCFLAGS%
 set CGO_ENABLED=0
