@@ -4,6 +4,7 @@
 set GO_BUILDTAGS=
 set GO_BUILDTAGS=%GO_BUILDTAGS% nowasm netgo osusergo static_build timetzdata nomsgpack stdlibjson
 for /f "delims=" %%A in ('git describe --tags --abbrev=0 2^>nul ^|^| echo v0.21.2') do set VERSION=%%A
+for /f "delims=" %%A in ('go env GOARCH^>nul ^|^| echo unknown') do set ARCH=%%A
 set GO_LDFLAGS=%GO_LDFLAGS% -s -w -extldflags '-static' -X 'main.version=%VERSION%'
 set GO_GCFLAGS=%GO_GCFLAGS%
 set CGO_ENABLED=0
@@ -29,5 +30,7 @@ if defined DEBUG (
 ::
 :: - nowasmffmpeg: [UNSUPPORTED] removes WebAssembly ffmpeg, ffprobe, relying instead on host-installed ffmpeg, ffprobe binaries.
 :: - nowasm:       [UNSUPPORTED] removes all WebAssembly from build. It is the same as passing "nowasmffmpeg, moderncsqlite3".
+go run scripts/resource_windows.go -version %VERSION% -syso cmd/gotosocial/resource_windows_%ARCH%.syso
 @echo on
 go build -trimpath -v -tags "%GO_BUILDTAGS%" -ldflags="%GO_LDFLAGS%" -gcflags="%GO_GCFLAGS%" ./cmd/gotosocial
+del cmd/gotosocial/resource_windows_%ARCH%.syso

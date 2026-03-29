@@ -7,7 +7,7 @@ log_exec() { echo "$ ${*}"; "$@"; }
 
 # Grab environment variables and set defaults + requirements.
 GO_BUILDTAGS="${GO_BUILDTAGS-} netgo osusergo static_build timetzdata nomsgpack stdlibjson"
-GO_LDFLAGS="${GO_LDFLAGS-} -s -w -extldflags '-static' -X 'main.Version=${VERSION:-$(git describe --tags --abbrev=0 --always)}'"
+GO_LDFLAGS="${GO_LDFLAGS-} -s -w -extldflags '-static' -X 'main.Version=${VERSION:-$(git describe --tags --abbrev=0)}'"
 GO_GCFLAGS=${GO_GCFLAGS-}
 
 # Maintain old $DEBUG compat.
@@ -30,8 +30,18 @@ GO_GCFLAGS=${GO_GCFLAGS-}
 #
 # - nowasmffmpeg: [UNSUPPORTED] removes WebAssembly ffmpeg, ffprobe, relying instead on host-installed ffmpeg, ffprobe binaries.
 # - nowasm:       [UNSUPPORTED] removes all WebAssembly from build. It is the same as passing "nowasmffmpeg, moderncsqlite3".
+
+if [ "$(go env GOOS)" == "windows" ]; then
+	ARCH=$(go env GOARCH)	
+	log_exec go run scripts/resource_windows.go -version $(git describe --tags --abbrev=0 --always) -syso cmd/gotosocial/resource_windows_$ARCH.syso
+fi
+
 log_exec env CGO_ENABLED=0 go build -trimpath -v \
                        -tags "${GO_BUILDTAGS}" \
                        -ldflags="${GO_LDFLAGS}" \
                        -gcflags="${GO_GCFLAGS}" \
                        ./cmd/gotosocial
+
+if [ "$(go env GOOS)" == "windows" ]; then
+	rm cmd/gotosocial/resource_windows_$ARCH.syso
+fi
