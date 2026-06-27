@@ -33,7 +33,7 @@ GO_GCFLAGS=${GO_GCFLAGS-}
 
 if [ "$(go env GOOS)" == "windows" ]; then
 	ARCH=$(go env GOARCH)	
-	log_exec go run scripts/resource_windows.go -version $(git describe --tags --abbrev=0 --always) -syso cmd/gotosocial/resource_windows_$ARCH.syso
+	log_exec go run scripts/resource_windows.go -version ${VERSION:-$(git describe --tags --abbrev=0)} -syso cmd/gotosocial/resource_windows_$ARCH.syso
 fi
 
 log_exec env CGO_ENABLED=0 go build -trimpath -v \

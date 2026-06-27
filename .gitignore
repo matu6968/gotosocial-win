@@ -47,3 +47,6 @@ shell.nix
 # ignore cached pngs from mkdocs serve,
 # while preserving cached fonts.
 /docs/.cache/plugin/social/*.png
+
+# leaving .github/*.instructions.md breaks git cloning on Windows systems
+.github/*.instructions.md

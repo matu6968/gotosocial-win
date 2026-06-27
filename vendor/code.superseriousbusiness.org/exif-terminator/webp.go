@@ -34,7 +34,6 @@ const (
 var (
 	errNoRiffHeader = errors.New("no RIFF header")
 	errNoWebpHeader = errors.New("not a WEBP file")
-	errInvalidChunk = errors.New("invalid chunk")
 )
 
 type webpVisitor struct {
@@ -42,7 +41,7 @@ type webpVisitor struct {
 	doneHeader bool
 }
 
-func (v *webpVisitor) split(data []byte, atEOF bool) (advance int, token []byte, err error) {
+func (v *webpVisitor) Split(data []byte, atEOF bool) (advance int, token []byte, err error) {
 	// parse/write the header first
 	if !v.doneHeader {
 

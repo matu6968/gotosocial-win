@@ -236,7 +236,11 @@ func (suite *StatusTestSuite) TestDereferenceStatusWithNonMatchingURI() {
 		testrig.URLMustParse(remoteAltURI),
 		nil,
 	)
-	suite.Equal(err.Error(), fmt.Sprintf("enrichStatus: dereferenced status uri %s does not match %s", remoteURI, remoteAltURI))
+	expectErrStr := fmt.Sprintf(
+		"enrichStatus: dereferenced status uri %s does not match %s",
+		remoteURI, remoteAltURI,
+	)
+	suite.Equal(expectErrStr, err.Error())
 	suite.Nil(fetchedStatus)
 }
 
