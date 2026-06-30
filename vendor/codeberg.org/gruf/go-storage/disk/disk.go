@@ -268,7 +268,7 @@ func (st *DiskStorage) WalkKeys(_ context.Context, opts storage.WalkKeysOpts) er
 	}
 
 	// Reusable sys stat model.
-	var stat_t syscall.Stat_t
+	var stat_t Stat_t
 
 	return walk_dir(pb, dir, func(absdir, reldir string, ent *Dirent) error {
 		if !ent.IsRegular() {

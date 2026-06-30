@@ -55,48 +55,6 @@ func (fs FS) Open(path string, args OpenArgs) (*os.File, error) {
 	return file, err
 }
 
-// Chown performs syscall.Chown() on the file in FS at relative path.
-func (fs FS) Chown(path string, uid, gid int) error {
-
-	// Generate path from relative.
-	path, err := fs.Filepath(path)
-	if err != nil {
-		return err
-	}
-
-	// Perform chmown on file.
-	err = chown(path, uid, gid)
-	switch err {
-
-	case syscall.ENOENT:
-		// Translate not-found errors and wrap with the path.
-		err = internal.ErrWithKey(storage.ErrNotFound, path)
-	}
-
-	return err
-}
-
-// Chmod performs syscall.Chmod() on the file in FS at relative path.
-func (fs FS) Chmod(path string, mode uint32) error {
-
-	// Generate path from relative.
-	path, err := fs.Filepath(path)
-	if err != nil {
-		return err
-	}
-
-	// Perform chmod on file.
-	err = chmod(path, mode)
-	switch err {
-
-	case syscall.ENOENT:
-		// Translate not-found errors and wrap with the path.
-		err = internal.ErrWithKey(storage.ErrNotFound, path)
-	}
-
-	return err
-}
-
 // ReadDir gathers entries from WalkDir() and allocates a DirEntry{} for each.
 func (fs FS) ReadDir(path string) ([]DirEntry, error) {
 
@@ -168,8 +126,8 @@ func (fs FS) WalkDir(path string, each func(ent *Dirent) error) error {
 }
 
 // Stat performs syscall.Stat() on the file in FS at relative path.
-func (fs FS) Stat(path string) (syscall.Stat_t, error) {
-	var stat_t syscall.Stat_t
+func (fs FS) Stat(path string) (Stat_t, error) {
+	var stat_t Stat_t
 
 	// Generate path from relative.
 	path, err := fs.Filepath(path)
@@ -190,8 +148,8 @@ func (fs FS) Stat(path string) (syscall.Stat_t, error) {
 }
 
 // Lstat performs syscall.Lstat() on the file in FS at relative path.
-func (fs FS) Lstat(path string) (syscall.Stat_t, error) {
-	var stat_t syscall.Stat_t
+func (fs FS) Lstat(path string) (Stat_t, error) {
+	var stat_t Stat_t
 
 	// Generate path from relative.
 	path, err := fs.Filepath(path)
@@ -276,72 +234,6 @@ func (fs FS) Rename(oldpath, newpath string) error {
 
 	// Rename old to new file.
 	err := rename(old, new)
-	switch err {
-
-	case syscall.ENOENT:
-		// Translate not-found errors and wrap with the path.
-		err = internal.ErrWithKey(storage.ErrNotFound, oldpath)
-	}
-
-	return err
-}
-
-// Symlink performs syscall.Symlink() on the source and destination paths in FS.
-func (fs FS) Symlink(oldpath, newpath string) error {
-
-	// Acquire path builder buffer.
-	pb := internal.GetPathBuilder()
-
-	// Generate file path for old path.
-	old, err1 := fs.filepath(pb, oldpath)
-
-	// Generate file path for new path.
-	new, err2 := fs.filepath(pb, newpath)
-
-	// Done with path buffer.
-	internal.PutPathBuilder(pb)
-
-	if err1 != nil {
-		return err1
-	} else if err2 != nil {
-		return err2
-	}
-
-	// Create disk symlink.
-	err := symlink(old, new)
-	switch err {
-
-	case syscall.ENOENT:
-		// Translate not-found errors and wrap with the path.
-		err = internal.ErrWithKey(storage.ErrNotFound, oldpath)
-	}
-
-	return err
-}
-
-// Link performs syscall.Link() on the source and destination paths in FS.
-func (fs FS) Link(oldpath, newpath string) error {
-
-	// Acquire path builder buffer.
-	pb := internal.GetPathBuilder()
-
-	// Generate file path for old path.
-	old, err1 := fs.filepath(pb, oldpath)
-
-	// Generate file path for new path.
-	new, err2 := fs.filepath(pb, newpath)
-
-	// Done with path buffer.
-	internal.PutPathBuilder(pb)
-
-	if err1 != nil {
-		return err1
-	} else if err2 != nil {
-		return err2
-	}
-
-	// Create disk hardlink.
-	err := link(old, new)
 	switch err {
 
 	case syscall.ENOENT:

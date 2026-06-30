@@ -30,8 +30,26 @@ GO_GCFLAGS=${GO_GCFLAGS-}
 #
 # - nowasmffmpeg: [UNSUPPORTED] removes WebAssembly ffmpeg, ffprobe, relying instead on host-installed ffmpeg, ffprobe binaries.
 # - nowasm:       [UNSUPPORTED] removes all WebAssembly from build. It is the same as passing "nowasmffmpeg, moderncsqlite3".
+
+ARCH=$(go env GOARCH)
+OS=$(go env GOOS)
+	
+if [ "$(go env GOOS)" = "windows" ]; then
+	# allow cross compilation
+	unset GOOS
+	unset GOARCH
+	log_exec go run scripts/resource_windows.go -version ${VERSION:-$(git describe --tags --abbrev=0)} -syso cmd/gotosocial/resource_windows_$ARCH.syso -arch $ARCH
+fi
+
+export GOOS=$OS
+export GOARCH=$ARCH
+
 log_exec env CGO_ENABLED=0 go build -trimpath -v \
                        -tags "${GO_BUILDTAGS}" \
                        -ldflags="${GO_LDFLAGS}" \
                        -gcflags="${GO_GCFLAGS}" \
                        ./cmd/gotosocial
+
+if [ "$(go env GOOS)" = "windows" ]; then
+	rm cmd/gotosocial/resource_windows_$ARCH.syso
+fi

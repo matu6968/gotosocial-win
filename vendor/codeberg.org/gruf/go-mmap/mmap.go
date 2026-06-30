@@ -8,6 +8,12 @@ import (
 	"syscall"
 )
 
+// Populated on Unix targets as syscall.PROT_READ and syscall.MAP_PRIVATE
+const (
+	PROT_READ   = 0x1
+	MAP_PRIVATE = 0x2
+)
+
 // MmapFile maps file at path into memory using syscall.mmap(),
 // and returns a protected MmapReader{} for accessing the mapped data.
 // Note that the mapped memory is not concurrency safe (other than
@@ -44,7 +50,7 @@ func openMmap(path string, stat *fileStat) (*MmappedFile, error) {
 
 	// Map this file into memory as slice.
 	mem, err := mmap(fd, 0, int(stat.Size()),
-		syscall.PROT_READ, syscall.MAP_PRIVATE)
+		PROT_READ, MAP_PRIVATE)
 
 	// Done with file.
 	_ = close_(fd)
